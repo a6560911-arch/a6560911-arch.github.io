@@ -1039,4 +1039,16 @@ window.CONTENT={
   "C20_6": "In, slowly",
   "C20_7": "Out, longer",
   "C20_8": "Not for attacks. Reliever first.",
+  "S09_26": "Mild",
+  "S09_27": "Severe",
+  "S09_28": "Pick at least one",
+  "S10_19": "Reminder removed",
+  "S10_20": "10 more minutes",
+  "S10_21": "Cancel reminder",
+  "C08_9": "Right",
+  "C08_10": "Not quite",
+  "C08_11": "Next",
+  "C08_12": "Station done",
+  "C08_13": "of",
+  "C01_9": "Station"
 };

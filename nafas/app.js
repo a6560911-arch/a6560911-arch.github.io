@@ -153,10 +153,10 @@
       }
     }
     var back = dir === 'back';
-    el.style.animation = (back ? 'inBack' : 'inFwd') + ' .26s ease-out both';
+    el.style.animation = (back ? 'inBack' : 'inFwd') + ' .34s cubic-bezier(.22,.61,.36,1) both';
     if (cur) {
       var old = cur;
-      old.style.animation = (back ? 'outBack' : 'outFwd') + ' .2s ease both';
+      old.style.animation = (back ? 'outBack' : 'outFwd') + ' .24s ease both';
       setTimeout(function () { if (old.parentNode) { old.parentNode.removeChild(old); } }, 360);
     }
     wrap.appendChild(el);
@@ -574,5 +574,9 @@
   var h = (location.hash || '').replace('#', '');
   go(byCode[h] ? h : 'S01');
   if (!h) { setTimeout(function () { if (cur) { launchAnim(cur); } }, 30); }
+  /* API صغيرة لطبقة التفاعل (bind.js) */
+  window.NafasApp = { get: function () { return S; }, set: function (o) { for (var k in o) { S[k] = o[k]; } save(); },
+    nav: nav, go: go, next: nextOf, toast: toast, reload: function () { go(curCode || 'S01'); } };
+
   if (window.Nafas && window.Nafas.ready) { try { window.Nafas.ready(); } catch (e) { } }
 })();

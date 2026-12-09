@@ -1,10 +1,20 @@
 <!doctype html>
-<html dir="rtl" lang="ar">
+<!-- مفتاح خط العناوين: ضيف class="title-sans" هنا تحوّل كل عناوين الشاشات لـ Alexandria، وشيله ترجع Aref Ruqaa -->
+<html dir="rtl" lang="ar" class="title-sans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#041E19">
+<meta name="theme-color" content="#0B4C3D">
 <title>نَفَس</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نَفَس">
+<meta name="application-name" content="نَفَس">
+<meta name="description" content="نَفَس — صاحبك في الربو">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="kit.css">
@@ -13,7 +23,18 @@
 <body>
 <div id="stage"><div id="wrap"></div><div id="veil"></div></div>
 <div id="toast"></div>
-<script>window.onerror=function(m,u,l){document.title="ERR:"+m+"@"+l};</script>
+<div id="intro"><img src="icon-192.png" alt=""><div class="iw">نَفَس</div><div class="is">صاحبك في الربو</div></div>
+<script>
+/* الأخطاء تتسجل في الكونسول وهوك مخفي بس — عمرها ما تلمس عنوان الصفحة */
+window.__nafasErrors = [];
+window.addEventListener('error', function (e) {
+  try { window.__nafasErrors.push(String((e && (e.message || e.error)) || 'error'));
+    if (window.console && window.console.error) { window.console.error('[nafas]', e.error || e.message); } } catch (_) {}
+});
+window.addEventListener('unhandledrejection', function (e) {
+  try { window.__nafasErrors.push(String(e && e.reason)); } catch (_) {}
+});
+</script>
 <script src="mascot.js"></script>
 <script src="screens.js"></script>
 <script src="content.js"></script>
@@ -21,5 +42,11 @@
 <script src="content-en.js"></script>
 <script>window.CONTENT_EN = window.CONTENT; window.CONTENT = window.CONTENT_AR;</script>
 <script src="app.js"></script>
+<script src="bind.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
 </body>
 </html>
