@@ -4,6 +4,24 @@
 (function () {
   'use strict';
 
+  /* خطوط التقرير: عائلة عربية محمّلة جوه التطبيق (مفيش CDN، مفيش خط النظام) */
+  var F_BODY = '"NafasReport", "Alexandria", sans-serif';
+  var F_TITLE = '"NafasReportTitle", "Aref Ruqaa", serif';
+  var fontsPromise = null;
+  function loadFonts() {
+    if (fontsPromise) { return fontsPromise; }
+    var d = document.fonts;
+    if (!d || !d.load) { fontsPromise = Promise.resolve(); return fontsPromise; }
+    var sample = 'نَفَس تقرير أسئلة ١٢٣٤٥٦٧٨٩٠';
+    fontsPromise = Promise.all([
+      d.load('400 30px "NafasReport"', sample),
+      d.load('700 40px "NafasReport"', sample),
+      d.load('700 56px "NafasReportTitle"', 'نَفَس')
+    ]).then(function () { return d.ready; }).catch(function () { fontsPromise = null; });
+    return fontsPromise;
+  }
+  loadFonts();
+
   function st() {
     try {
       var A = window.NafasApp;
@@ -14,6 +32,12 @@
     } catch (e) { return {}; }
   }
   function C0() { try { return window.CONTENT || {}; } catch (e) { return {}; } }
+  /* أرقام عربية-هندية في التقرير العربي، عشان الشكل يبقى واحد */
+  function num(n, en) {
+    n = String(n);
+    if (en) { return n; }
+    return n.replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; });
+  }
 
   function reportLines() {
     var S = st() || {};
@@ -23,7 +47,7 @@
     out.push({ t: en ? 'Nafas report' : 'تقرير نَفَس', size: 58, weight: 700, gap: 34 });
     out.push({ t: (en ? 'Date: ' : 'التاريخ: ') + new Date().toLocaleDateString(en ? 'en-GB' : 'ar-EG'), size: 30, gap: 14 });
     if (S.name) { out.push({ t: (en ? 'Name: ' : 'الاسم: ') + S.name, size: 30, gap: 14 }); }
-    out.push({ t: (en ? 'Log entries: ' : 'عدد السجلات: ') + log.length, size: 30, gap: 30 });
+    out.push({ t: (en ? 'Log entries: ' : 'عدد السجلات: ') + num(log.length, en), size: 30, gap: 30 });
     var ctl = (S.control || {});
     var ctlKeys = Object.keys(ctl);
     if (ctlKeys.length >= 4) {
@@ -36,7 +60,8 @@
     }
     log.slice(-14).forEach(function (e) {
       var sym = (e.sym && e.sym.length) ? e.sym.join('، ') : (en ? 'no symptoms' : 'من غير أعراض');
-      out.push({ t: e.d + '  ·  ' + sym + '  ·  ' + (e.sev || ''), size: 29, gap: 16 });
+      var sep = en ? '  ·  ' : '، ';
+      out.push({ t: e.d + sep + sym + (e.sev ? (sep + e.sev) : ''), size: 29, gap: 16 });
     });
     out.push({ t: '', size: 12, gap: 40 });
     out.push({ t: en ? 'This app is educational only, not a diagnosis. Treatment exactly as your doctor wrote it.' : 'التطبيق توعوي بس، ومش تشخيص. والعلاج زي ما الدكتور كاتبه.', size: 26, gap: 12, dim: true });
@@ -57,7 +82,7 @@
     x.textBaseline = 'top';
     var px = en ? 90 : W - 90;
     x.fillStyle = '#F3D99B';
-    x.font = '700 56px "Aref Ruqaa", "Tajawal", serif';
+    x.font = '700 56px ' + F_TITLE;
     x.fillText(en ? 'Nafas' : 'نَفَس', px, 46);
 
     var d = reportLines();
@@ -65,7 +90,7 @@
     d.lines.forEach(function (l) {
       if (l.t === '') { y += l.gap; return; }
       x.fillStyle = l.dim ? '#6B7A72' : '#123';
-      x.font = (l.weight ? '700 ' : '') + (l.size || 24) + 'px "Tajawal", "Aref Ruqaa", sans-serif';
+      x.font = (l.weight ? '700 ' : '') + (l.size || 24) + 'px ' + F_BODY;
       wrap(x, l.t, px, y, W - 180, (l.size || 24) * 1.6, l.size || 24);
       var n = wrapCount(x, l.t, W - 180);
       y += n * (l.size || 24) * 1.6 + l.gap;
@@ -140,8 +165,14 @@
     return out;
   }
 
-  var lastB64 = '';
+  var lastB64 = '', busy = false;
   function exportPdf() {
+    if (busy) { return ''; }
+    busy = true;
+    loadFonts().then(function () { busy = false; render(); }, function () { busy = false; render(); });
+    return '';
+  }
+  function render() {
     var cv = drawReport();
     var jpeg = cv.toDataURL('image/jpeg', 0.92).split(',')[1];
     var bytes = buildPdf(jpeg, cv.width, cv.height);

@@ -393,6 +393,7 @@
     hookPills(el);
     hookLinks(el, code);
     deadEndCTA(el, code);
+    if (code === 'S08') { hookS08(el); }
     // restore checklist state
     [].forEach.call(el.querySelectorAll('[data-chk]'), function (c, i) {
       var key = code + '_' + i;
@@ -435,6 +436,14 @@
       'box-shadow:0 18px 34px -16px rgba(3,32,26,.7)';
     b.textContent = CONTENT['UI_NEXT'] || (S.lang === 'en' ? 'Continue' : 'كمّل');
     el.appendChild(b);
+  }
+  /* S08: الزرار الأساسي كان نازل فوق وش نَفّوس. بنرفع الشخصية شوية وبننزّل الزرار
+     تحت رجليها، فمافيش تقاطع بينهم وبين شريط التابات */
+  function hookS08(el) {
+    var nx = el.querySelector('.nx');
+    if (nx) { nx.style.bottom = '260px'; }
+    var pm = el.querySelector('#pm');
+    if (pm) { pm.style.top = '80px'; }
   }
   function hookLinks(el, code) {
     var g = GO[code] || [];

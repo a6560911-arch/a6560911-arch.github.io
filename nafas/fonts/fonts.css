@@ -18,3 +18,8 @@
 @font-face{font-family:'Lemonada';font-style:normal;font-weight:600;src:url('files/Lemonada-600-latin.woff2') format('woff2');}
 @font-face{font-family:'Lemonada';font-style:normal;font-weight:700;src:url('files/Lemonada-700-arabic.woff2') format('woff2');}
 @font-face{font-family:'Lemonada';font-style:normal;font-weight:700;src:url('files/Lemonada-700-latin.woff2') format('woff2');}
+
+/* خطوط التقرير: الملف العربي باسم عائلة مستقل، عشان الـ canvas مايرجعش لخط من غير تشكيل */
+@font-face{font-family:'NafasReport';font-style:normal;font-weight:400;src:url('files/Alexandria-400-arabic.woff2') format('woff2');}
+@font-face{font-family:'NafasReport';font-style:normal;font-weight:700;src:url('files/Alexandria-700-arabic.woff2') format('woff2');}
+@font-face{font-family:'NafasReportTitle';font-style:normal;font-weight:700;src:url('files/ArefRuqaa-700-arabic.woff2') format('woff2');}
