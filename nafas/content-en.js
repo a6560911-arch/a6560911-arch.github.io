@@ -885,11 +885,11 @@ window.CONTENT={
   "C08_0": "9:41",
   "C08_1": "Emergency",
   "C08_2": "Sorting game",
-  "C08_3": "Swipe the card",
+  "C08_3": "Choose the answer",
   "C08_5": "Dust",
   "C08_6": "Bothers my breathing",
   "C08_7": "Doesn't bother it",
-  "C08_8": "Swipe right or left!",
+  "C08_8": "Tap the right answer",
   /* == C09 -- محطة ٤: اعرف قبل ما تيجي */
   "C09_0": "9:41",
   "C09_1": "Emergency",
