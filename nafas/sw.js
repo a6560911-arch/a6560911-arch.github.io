@@ -1,4 +1,4 @@
-var V = 'nafas-v2';
+var V = 'nafas-v5';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  e.respondWith(fetch(r).then(function (res) {
+  e.respondWith(fetch(r, { cache: 'no-store' }).then(function (res) {
     if (res && res.ok) { var cl = res.clone(); caches.open(V).then(function (c) { c.put(r, cl); }); }
     return res;
   }).catch(function () { return caches.match(r); }));

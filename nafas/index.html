@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0B4C3D">
 <title>نَفَس</title>
+<script>window.NafasBuild='2026-12-09b';</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -44,9 +45,38 @@ window.addEventListener('unhandledrejection', function (e) {
 <script src="app.js"></script>
 <script src="bind.js"></script>
 <script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
+/* التحديث الذاتي: لو فيه بناء أحدث على السيرفر، الصفحة تجيب نفسها من جديد مرة واحدة */
+(function () {
+  var reloaded = false;
+  function bump(id) {
+    if (reloaded || !id || id === window.NafasBuild) { return; }
+    reloaded = true;
+    try { location.replace(location.pathname + '?b=' + encodeURIComponent(id) + location.hash); } catch (e) {}
+  }
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.build) { bump(j.build); } })
+      .catch(function () {});
+  } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        try { reg.update(); } catch (e) {}
+        reg.addEventListener('updatefound', function () {
+          var w = reg.installing;
+          if (!w) { return; }
+          w.addEventListener('statechange', function () {
+            if (w.state === 'installed' && navigator.serviceWorker.controller) { try { location.reload(); } catch (e) {} }
+          });
+        });
+      }).catch(function () {});
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!reloaded) { reloaded = true; try { location.reload(); } catch (e) {} }
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>

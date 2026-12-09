@@ -167,7 +167,12 @@
   }
   function nav(code, dir) {
     if (!code || !byCode[code]) { return; }
-    if (dir === 'back') { stack.pop(); } else if (curCode) { stack.push(curCode); }
+    if (dir === 'back') { stack.pop(); }
+    else {
+      if (curCode) { stack.push(curCode); }
+      /* التقدّم لقدام معناه إنه خلّص الشاشة اللي كان عليها (الرجوع مش بيحسب) */
+      if (curCode && curCode.charAt(0) === 'C' && curCode !== 'C01' && !S.done[curCode]) { S.done[curCode] = 1; save(); }
+    }
     go(code, dir);
   }
   function back() {
@@ -199,12 +204,17 @@
     S11: ['S03', 'S10', 'S12', 'S12', 'S12', 'S12'],
     A19: ['A13', 'A03', 'A09', 'A20'],
     A13: [null, null, 'S07'],
-    C19: [null, null, null, null, null, null]
+    C19: [null, null, null, null, null, null],
+    A01: [null, 'A01a', 'A01b', 'A01c'],
+    A04: ['A04a', 'A04b', 'A04c'],
+    A07: ['A07a', 'A07b', 'A07c', 'A07d'],
+    A09: [null, 'A09a', 'A09b']
   };
-  var BTN = { S01: 'S02', S03: 'S04', S07: '__dial', S08: 'A13', S09: '__logsave', S10: '__remind', S12: 'S11', C18: '__share', C20: 'C01', A08: '__share', A20: '__share', P22: '__share' };
+  var BTN = { P18: '__dial', A01c: 'A02', A04c: 'A05', A07d: 'A08', A09b: 'A10', S01: 'S02', S03: 'S04', S07: '__dial', S08: 'A13', S09: '__logsave', S10: '__remind', S12: 'S11', C18: '__share', C20: 'C01', A08: '__share', A20: '__share', P22: '__share' };
 
   function primary(code) {
     var t = BTN[code] || nextOf(code);
+    if (code && code.charAt(0) === 'C' && code !== 'C01' && !S.done[code]) { S.done[code] = 1; save(); }
     if (t === '__dial') { dial(); return; }
     if (t === '__share') { shareReport(); return; }
     if (t === '__remind') { saveReminder(); return; }
@@ -356,7 +366,15 @@
     if (code === 'S05' || code === 'S11') { if (nm) { setText(el, 'سلمى', nm); } }
     if (code === 'C18' || code === 'C19') { if (nm) { setText(el, 'سلمى', nm); } }
     if (code === 'S01') { hookWelcome(el); }
+    if (code === 'S05') { hookJourneyNo(el); }
+    if (code === 'S11') { hookRemindLine(el); }
+    if (code === 'S04' || code === 'S05' || code === 'A10' || code === 'S11') { hookReadback(el, code); }
+    if (code === 'S09' || code === 'A10') { hookStrip(el, code); }
+    if (code === 'C06' || code === 'C16' || code === 'C04' || code === 'C10' || code === 'C12' || code === 'C17') { hookQuizHint(el, code); }
+    if (code === 'S07') { s07Secondary(el); }
+    if (code === 'P18') { simpleSecondary(el, 'P19'); }
     if (code === 'S03') { hookSetup(el); }
+    if (code === 'A07') { [].filter.call(el.querySelectorAll('.cd'), function (n) { return !n.parentNode.closest('.cd'); }).slice(0, 4).forEach(function (n, i) { n.setAttribute('data-card', i); }); }
     if (code === 'S09') { hookLog(el); }
     if (code === 'C20') { hookBreath(el); }
     if (code === 'C01' || code === 'S06') { hookJourney(el); }
@@ -376,8 +394,11 @@
   var GO = {
     S04: [['.pill', 'S09']],
     S05: [['.chip', 'S06'], ['.cd', [null, null, null, null, 'A13', 'S09']]],
-    C01: [['.cta', 'C02'], ['.chip', 'C19']],
-    S06: [['.cta', 'C02']],
+    /* C01: زرار الخريطة بيحدّده bindJourney من التقدّم المحفوظ، ممنوع يتحط له target ثابت هنا
+       (كان بيدّي C02 على طول وده اللي كان بيخلي الطفل يلفّ من غير ما محطة تخلص) */
+    C01: [['.chip', 'C19']],
+    /* S06: الدليل مبيذكرش خريطة تانية، فبنوّدي لخريطة/بيت الأهل مش لمقدمة الطفل */
+    S06: [['.cta', 'S05']],
     C05: [['.cta', 'C06'], ['.chip', 'C01']],
     S11: [['[data-card="0"]', 'S03'], ['[data-card="1"]', 'S10'], ['[data-card="2"]', 'S03'],
           ['[data-card="3"]', 'S12'], ['[data-card="4"]', 'S12'], ['[data-card="5"]', 'S12']]
@@ -387,10 +408,12 @@
     [].forEach.call(el.querySelectorAll('[data-btn],[data-card],[data-go],[data-opt],[data-tf]'), function (n) {
       if (n.hasAttribute('data-card') && n.querySelector('[data-chk]')) { return; }
       if (n.hasAttribute('data-chk') || n.closest('[data-chk]')) { return; }
+      if (n.hasAttribute('data-vidlink')) { return; }
       fwd++;
     });
     if (fwd) { return; }
-    var t = nextOf(code);
+    var bt = BTN[code];
+    var t = (bt && bt.charAt(0) !== '_') ? bt : nextOf(code);
     if (!t || t === code) { return; }
     var b = document.createElement('div');
     b.setAttribute('data-go', t);
@@ -445,6 +468,74 @@
       }
     });
   }
+
+  /* S07: زرار الاتصال ب١٢٣ يفضل هو الأساسي، وتحته «كمّل» صغير لقارئ مش محتاج يتصل */
+  function simpleSecondary(el, target) {
+    if (el.querySelector('[data-s07next]')) { return; }
+    var b = document.createElement('div');
+    b.setAttribute('data-s07next', '1');
+    b.setAttribute('data-go', target);
+    b.textContent = CONTENT.UI_NEXT || (S.lang === 'en' ? 'Continue' : 'كمّل');
+    b.style.cssText = 'position:absolute;left:88px;right:88px;bottom:132px;z-index:29;text-align:center;' +
+      'font-size:30px;font-weight:500;color:rgba(247,238,220,.68);text-decoration:underline;' +
+      'text-underline-offset:7px;cursor:pointer;letter-spacing:1px;min-height:132px;line-height:132px;box-sizing:border-box';
+    var dial = el.querySelector('[data-btn]');
+    if (dial && dial.parentNode && dial.parentNode.style && dial.parentNode.style.bottom === '150px') { dial.parentNode.style.bottom = '316px'; }
+    var pm = el.querySelector('#pm'); if (pm) { pm.style.top = '4px'; }
+    el.appendChild(b);
+  }
+  function s07Secondary(el) {
+    if (el.querySelector('[data-s07next]')) { return; }
+    /* الهالة الكبيرة كانت بتغطّي أول كلمة في العنوان. بننقلها للناحية الفاضية شمال
+       (العنوان محاذي يمين) بدل ما نبهّت شفافيتها */
+    [].forEach.call(el.querySelectorAll('circle'), function (c) {
+      if (Math.abs(parseFloat(c.getAttribute('r') || '0') - 230) < 2) {
+        c.setAttribute('cx', '250');
+        c.setAttribute('cy', '250');
+      }
+    });
+    /* نَفّوس: نرفعه فوق الزرار الأساسي عشان يقف كامل على الأرض ورا الزرار */
+    var masc = null;
+    [].forEach.call(el.querySelectorAll('div'), function (n) {
+      var st = n.getAttribute('style') || '';
+      if (st.indexOf('left:70px;top:145px') >= 0) { masc = n; }
+    });
+    if (masc) { masc.style.top = '9px'; }
+    /* النقطة الكريمية اللي كانت نصّها مستخبي تحت بالونة الكلام: بننقلها لمكان فاضي */
+    [].forEach.call(el.querySelectorAll('circle'), function (c) {
+      if (Math.abs(parseFloat(c.getAttribute('r') || '0') - 44) < 1 && (c.getAttribute('fill') || '') === '#F6E7C4') {
+        c.setAttribute('cx', '1050');
+        c.setAttribute('cy', '430');
+      }
+    });
+    /* البانر الأحمر كان خارج عمود الكروت وبيدخل في القوس الغامق: بنحاذيه على نفس العمود */
+    var cards = el.querySelectorAll('.body .cd');
+    if (cards.length > 1) {
+      var first = cards[0], last = cards[cards.length - 1];
+      var a0 = first.getBoundingClientRect(), b0 = last.getBoundingClientRect();
+      if (Math.abs(b0.left - a0.left) > 1 || Math.abs(b0.width - a0.width) > 1) {
+        var cs = getComputedStyle(last);
+        last.style.marginLeft = (parseFloat(cs.marginLeft) + (a0.left - b0.left)) + 'px';
+        last.style.marginRight = (parseFloat(cs.marginRight) + (b0.right - a0.right)) + 'px';
+      }
+    }
+    var b = document.createElement('div');
+    b.setAttribute('data-s07next', '1');
+    b.setAttribute('data-go', nextOf('S07'));
+    b.textContent = CONTENT.UI_NEXT || (S.lang === 'en' ? 'Continue' : 'كمّل');
+    /* مساحة لمس ٤٤px على الأقل، ومسافة من شريط الإيماءات تحت */
+    b.style.cssText = 'position:absolute;left:88px;right:88px;bottom:132px;z-index:29;text-align:center;' +
+      'font-size:30px;font-weight:500;color:rgba(247,238,220,.68);text-decoration:underline;' +
+      'text-underline-offset:7px;cursor:pointer;letter-spacing:1px;' +
+      'min-height:132px;line-height:132px;box-sizing:border-box';
+    /* نرفع الزرار الأساسي شوية عشان «كمّل» تاخد مساحة لمس حقيقية تحته من غير ما تزنق */
+    var dial = el.querySelector('[data-btn]');
+    if (dial && dial.parentNode && dial.parentNode.style && dial.parentNode.style.bottom === '150px') {
+      dial.parentNode.style.bottom = '316px';
+    }
+    el.appendChild(b);
+  }
+
   function hookLog(el) {
     var chips = el.querySelectorAll('.chip');
     [].forEach.call(chips, function (c) {
@@ -467,20 +558,127 @@
     if (S.log.length) { toast('عندك ' + S.log.length + ' سجل محفوظ'); }
   }
   function hookJourney(el) {
+    /* the station count is derived from real station state in bind.js (bindJourney);
+       this used to write round(visitedScreens / 2) into the header, which was a fake number */
+    return;
+  }
+  var STN = [['C03', 'C04'], ['C05', 'C06'], ['C07', 'C08'], ['C09', 'C10'], ['C11', 'C12'], ['C13', 'C14'], ['C15', 'C16'], ['C17']];
+  function stationsDone() {
     var n = 0;
-    for (var i = 2; i <= 17; i++) { if (S.done['C' + (i < 10 ? '0' + i : i)]) { n++; } }
-    var stations = Math.min(8, Math.max(1, Math.round(n / 2)));
+    for (var i = 0; i < STN.length; i++) {
+      var ok = true;
+      for (var j = 0; j < STN[i].length; j++) { if (!S.done[STN[i][j]]) { ok = false; } }
+      if (!ok) { break; }
+      n++;
+    }
+    return n;
+  }
+  function arDigits(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function hookBadges(el) {
+    var n = Math.min(6, stationsDone());
+    var en = S.lang === 'en';
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), t, glyphs = [], gi = 0;
+    while ((t = w.nextNode())) {
+      var v = t.nodeValue;
+      if (/من ٦ شارات/.test(v)) { t.nodeValue = v.replace(/[٠-٩0-9]+ من ٦ شارات/, arDigits(n) + ' من ٦ شارات'); }
+      else if (/[0-9]+ of 6 badges/.test(v)) { t.nodeValue = v.replace(/[0-9]+ of 6 badges/, n + ' of 6 badges'); }
+      else if (/^\s*(★|؟|\?)\s*$/.test(v)) { glyphs.push(t); }
+      else if (/فاضل [٠-٩]+ بس/.test(v)) { t.nodeValue = n >= 6 ? 'كل الشارات معاك!' : v.replace(/فاضل [٠-٩]+ بس/, 'فاضل ' + arDigits(6 - n) + ' بس'); }
+      else if (/[0-9]+ to go/i.test(v)) { t.nodeValue = n >= 6 ? 'You have all the badges!' : v.replace(/[0-9]+ to go/i, (6 - n) + ' to go'); }
+    }
+    glyphs.forEach(function (g, i) {
+      var earned = i < n;
+      g.nodeValue = earned ? '★' : (en ? '?' : '؟');
+      var disc = g.parentNode;
+      if (disc && disc.style) {
+        disc.style.background = earned ? 'radial-gradient(circle at 35% 30%,#F8E3A8,#C29B45)' : '#E6DCC4';
+        disc.style.color = earned ? '#0B4C3D' : '#B5A888';
+      }
+    });
+  }
+  function hookQuizHint(el, code) {
+    var hint = (window.CONTENT && CONTENT.UI_QUIZ_HINT) || '';
+    if (!hint) { return; }
+    [].forEach.call(el.querySelectorAll('div'), function (n) {
+      if (n.children.length) { return; }
+      var t = (n.textContent || '').trim();
+      if (/^\u063a\u0644\u0637[!\u060c]/.test(t) || /^\u0635\u062d[!\u060c]/.test(t) || /^(Wrong|Right|Correct)[!,.]/.test(t)) { n.textContent = hint; }
+    });
+  }
+
+  function hookStrip(el, code) {
+    var log = S.log || [];
+    var hit = {};
+    var now = new Date();
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    log.forEach(function (e) {
+      var d = new Date(e.t);
+      var diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+      if (diff >= 0 && diff < 7) { hit[d.getDay()] = 1; }
+    });
+    var rows = [].filter.call(el.querySelectorAll('div'), function (n) {
+      return n.children.length === 7 && getComputedStyle(n).display.indexOf('flex') >= 0;
+    });
+    var row = rows[0];
+    if (!row) { return; }
+    [].forEach.call(row.children, function (col, i) {
+      var wd = (6 + i) % 7;
+      var on = !!hit[wd];
+      if (code === 'A10') {
+        col.style.background = on ? 'linear-gradient(180deg,#3E9B6E,#1E6A4B)' : '#E6DCC4';
+        col.style.color = on ? '#fff' : '#8A7439';
+      } else {
+        var c = col.children[0];
+        if (!c) { return; }
+        c.style.background = on ? 'radial-gradient(circle at 35% 30%,#6CC79A,#1E6A4B)' : '#E6DCC4';
+        c.style.boxShadow = on ? '0 10px 18px -8px rgba(40,30,10,.5),0 0 0 2px rgba(230,201,127,.6) inset' : 'none';
+      }
+    });
+  }
+
+  function hookReadback(el, code) {
+    var en = S.lang === 'en';
+    var log = S.log || [], last = log.length ? log[log.length - 1] : null;
+    var today = last && new Date(last.t).toDateString() === new Date().toDateString();
+    var sym = last ? (last.sym && last.sym.length ? last.sym.join(en ? ', ' : '، ') : (en ? 'No symptoms' : 'من غير أعراض')) : '';
+    var map = {};
+    if (code === 'S04' && last) {
+      if (today) {
+        map['مفيش تسجيل'] = 'سجّلت النهاردة'; map['Nothing logged'] = 'Logged today';
+        map['أول ما تسجّل، حالك بيظهر هنا.'] = sym; map['Your day shows up here once you log it.'] = sym;
+        map['لسه'] = last.sev; map['Not yet'] = last.sev; map['بعد أول تسجيل'] = 'شدّة آخر تسجيل'; map['after your first log'] = 'Severity of last log';
+      }
+      map['لسه مفيش تسجيل'] = arDigits(log.length) + ' تسجيل'; map['Nothing logged yet'] = log.length + ' logs';
+    }
+    if (code === 'S05' && today) { map['مفيش أعراض متسجّلة من الصبح'] = sym; map['Nothing logged since this morning'] = sym; }
+    if (code === 'A10' && last) { map['لسه مفيش تسجيل'] = 'سجّلت ' + arDigits(log.length) + ' مرة'; map['Nothing logged yet'] = 'Logged ' + log.length + ' times'; }
+    if (code === 'S11' && S.name) { map['من غير اسم لسه'] = S.name; map['No name yet'] = S.name; }
     var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), t;
     while ((t = w.nextNode())) {
-      if (/من ٨ محطات/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/[٠-٩]+ من ٨ محطات/, stations + ' من ٨ محطات'); }
+      var v = t.nodeValue.trim();
+      if (map[v] !== undefined) { t.nodeValue = map[v]; }
     }
   }
-  function hookBadges(el) {
-    var n = 0;
-    for (var k in S.done) { if (S.done[k]) { n++; } }
+  function hookRemindLine(el) {
+    var en = S.lang === 'en';
     var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), t;
     while ((t = w.nextNode())) {
-      if (/من ٦ شارات/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/[٠-٩]+ من ٦ شارات/, Math.min(6, n) + ' من ٦ شارات'); }
+      if (/٨:٠٠ مساءً|8:00 pm/i.test(t.nodeValue)) {
+        if (!S.remind) { t.nodeValue = en ? 'Not set yet' : 'لسه مش متظبّط'; }
+        else {
+          var h = S.remind.h, m = S.remind.m || 0, hh = h % 12 === 0 ? 12 : h % 12;
+          var mm = (m < 10 ? '0' : '') + m;
+          t.nodeValue = en ? (hh + ':' + mm + (h >= 12 ? ' pm' : ' am')) : arDigits(hh) + ':' + arDigits(mm) + (h >= 12 ? ' مساءً' : ' صباحًا');
+        }
+      }
+    }
+  }
+  function hookJourneyNo(el) {
+    var cur = Math.min(8, stationsDone() + 1);
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), t;
+    while ((t = w.nextNode())) {
+      if (/المحطة [٠-٩]+ في الرحلة/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/المحطة [٠-٩]+/, 'المحطة ' + arDigits(cur)); }
+      else if (/Station [0-9]+ of the journey/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/Station [0-9]+/, 'Station ' + cur); }
     }
   }
   function hookBreath(el) {
@@ -576,7 +774,7 @@
   if (!h) { setTimeout(function () { if (cur) { launchAnim(cur); } }, 30); }
   /* API صغيرة لطبقة التفاعل (bind.js) */
   window.NafasApp = { get: function () { return S; }, set: function (o) { for (var k in o) { S[k] = o[k]; } save(); },
-    nav: nav, go: go, next: nextOf, toast: toast, reload: function () { go(curCode || 'S01'); } };
+    nav: nav, go: go, next: nextOf, toast: toast, route: function (c, i) { return (CARD[c] && CARD[c][i]) || null; }, reload: function () { go(curCode || 'S01'); } };
 
   if (window.Nafas && window.Nafas.ready) { try { window.Nafas.ready(); } catch (e) { } }
 })();
