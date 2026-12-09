@@ -1,0 +1,50 @@
+/* نَفَس — shared screen kit */
+.sb{position:absolute;top:0;left:0;right:0;height:96px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 72px;font-size:30px;font-weight:500;letter-spacing:.5px}
+.sb.dark{color:#0B3B30}
+.sb.light{color:var(--onhero)}
+.sb .icons{display:flex;gap:12px;align-items:center;opacity:.8}
+
+.seal{position:absolute;z-index:50;width:124px;height:124px;border-radius:50%;
+  background:radial-gradient(120% 120% at 32% 24%,#FF8E6B 0%,#FF6B4A 38%,#D8452B 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 -8px 16px rgba(120,26,10,.45) inset,
+             0 18px 34px -10px rgba(90,20,8,.55), 0 0 0 2px rgba(230,201,127,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#FFF6E6;font-weight:700;font-size:26px;letter-spacing:.5px}
+.seal.sm{width:104px;height:104px;font-size:23px}
+.seal .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,107,74,.32)}
+
+.back{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.back.onlight{background:#FFFBF0;border:1.5px solid rgba(200,162,74,.5);box-shadow:0 12px 24px -12px rgba(20,40,32,.45), 0 1px 0 #fff inset}
+.back.ondark{background:rgba(247,238,220,.10);border:1.5px solid rgba(230,201,127,.45);box-shadow:0 10px 24px -8px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.25) inset;backdrop-filter:blur(6px)}
+.chip{height:64px;padding:0 26px;border-radius:32px;font-size:28px;font-weight:600;display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+.chip.onlight{background:rgba(11,60,48,.06);border:1px solid rgba(200,162,74,.4);color:var(--ink)}
+.chip.ondark{background:rgba(4,30,25,.42);border:1.5px solid rgba(230,201,127,.5);color:var(--onhero)}
+
+.btn{position:relative;height:128px;border-radius:64px;display:flex;align-items:center;justify-content:center;gap:18px;
+  background:linear-gradient(180deg,#1B8A6C 0%,var(--hero3) 46%,var(--hero) 100%);color:var(--onhero);font-size:44px;font-weight:600;
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 -12px 26px rgba(2,16,13,.35) inset, 0 30px 50px -20px rgba(3,32,26,.6)}
+.btn:before{content:"";position:absolute;inset:7px;border-radius:58px;border:1.5px solid rgba(230,201,127,.45)}
+.btn.gold{background:linear-gradient(180deg,#F3DCA6 0%,#E2BE74 45%,#C29B45 100%);color:#0B3B30;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 -10px 22px rgba(140,100,30,.28) inset, 0 26px 44px -20px rgba(120,85,20,.5)}
+.btn.gold:before{border-color:rgba(255,255,255,.5)}
+.btn.coral{background:linear-gradient(180deg,#FF8A66 0%,#F2603E 45%,#C93E22 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 -10px 22px rgba(140,30,10,.35) inset, 0 26px 44px -20px rgba(120,25,8,.5)}
+
+.nav{position:absolute;left:0;right:0;bottom:0;height:196px;z-index:20;
+  background:rgba(252,247,236,.94);border-top:1.5px solid rgba(200,162,74,.35);
+  backdrop-filter:blur(14px);box-shadow:0 -20px 40px -30px rgba(8,40,30,.6);
+  display:flex;align-items:flex-start;justify-content:space-around;padding-top:30px}
+.nav .it{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:23px;color:#8A968E}
+.nav .it.on{color:var(--ink);font-weight:600}
+.nav .it.on .g{background:rgba(11,76,61,.08)}
+.nav .g{width:84px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center}
+
+.card{background:linear-gradient(180deg,var(--card),#F6EBD4);border-radius:40px;border:1.5px solid rgba(200,162,74,.38);
+  box-shadow:0 1px 0 #fff inset, 0 24px 44px -32px rgba(8,40,30,.55)}
+.hair{height:1px;background:linear-gradient(90deg,rgba(200,162,74,0),rgba(200,162,74,.55),rgba(200,162,74,0))}
+.dots{display:flex;gap:12px;justify-content:center}
+.dots i{width:12px;height:12px;border-radius:50%;background:#DCC9A4;display:block}
+.dots i.on{background:var(--hero3);width:34px;border-radius:6px}
+.homebar{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:300px;height:9px;border-radius:5px;background:var(--hero);opacity:.3;z-index:41}
+.homebar.light{background:var(--sf);opacity:.5}
+

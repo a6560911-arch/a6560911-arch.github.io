@@ -1,0 +1,21 @@
+@font-face {
+  font-family: 'Alexandria';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/l/font?kit=UMBCrPdDqW66y0Y2usFeQCH18mulUxBvI9r7TqbG&skey=188dfcbc9be685d4&v=v6);
+}
+@font-face {
+  font-family: 'Aref Ruqaa';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/l/font?kit=WwkbxPW1E165rajQKDulEIE&skey=42031ebbc54bfc32&v=v26);
+}
+@font-face {
+  font-family: 'Lemonada';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/l/font?kit=0QI-MXFD9oygTWy_R-FFlwV-bgfR7QJGeut2mA&skey=fb52792da5c33628&v=v31);
+}

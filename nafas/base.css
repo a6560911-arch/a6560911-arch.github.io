@@ -1,0 +1,61 @@
+/* نَفَس — art direction:"حكاية النَفَس" (storybook breath world) */
+:root{
+  --sf:#FCF7EC;--sf2:#F8EEDA;--card:#FFFCF4;--card2:#F8EDD6;
+  --ink:#0B4C3D;--ink2:#145F4B;--muted:#4C5B53;--onhero:#F7EEDC;
+  --hero0:#03150F;--hero:#0A3D30;--hero2:#0B4C3D;--hero3:#1C7A60;
+  --e900:#041E19;
+  --e800:#062C24;
+  --e700:#083B30;
+  --e600:#0B4C3D;
+  --e500:#10604C;
+  --e400:#177A5F;
+  --mint:#8FD8C2;
+  --cream:var(--onhero);
+  --cream2:#FCF7EC;
+  --sand:#EBDCC0;
+  --sand2:#DFCBAA;
+  --gold:#C8A24A;
+  --gold2:#E6C97F;
+  --gold3:#9A7628;
+  --coral:#FF6B4A;
+  --coral2:#D8452B;
+  --ink:#12211D;
+  --ink2:#41514A;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:#111}
+.screen{
+  position:relative;width:1170px;height:2532px;overflow:hidden;
+  direction:rtl;font-family:Alexandria,sans-serif;color:var(--ink);
+  background:var(--cream);
+}
+.grain:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:60;
+  background-image:url("grain.png");
+  opacity:.07;
+}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:55;
+  background:radial-gradient(120% 80% at 50% 30%,rgba(0,0,0,0) 45%,rgba(2,16,13,.42) 100%);}
+.statusbar{position:absolute;top:0;left:0;right:0;height:96px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 72px;color:var(--cream);font-size:30px;font-weight:500;letter-spacing:.5px}
+.statusbar .icons{display:flex;gap:12px;align-items:center;opacity:.85}
+.display{font-family:'Aref Ruqaa',serif;font-weight:700;line-height:1.25}
+.round{font-family:'Lemonada',sans-serif}
+.goldtext{background:linear-gradient(180deg,#FBF0CE 0%,#E8CB84 42%,#C8A24A 62%,#A5802F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.btn{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:16px;
+  height:120px;border-radius:60px;font-size:40px;font-weight:600;color:var(--cream2);
+  background:linear-gradient(180deg,#137059 0%,var(--hero2) 48%,#083A2F 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 -10px 22px rgba(2,16,13,.35) inset,
+             0 26px 44px -18px rgba(4,30,25,.55), 0 2px 0 rgba(2,16,13,.4);
+}
+.btn:before{content:"";position:absolute;inset:6px;border-radius:54px;border:1.5px solid rgba(230,201,127,.42);pointer-events:none}
+.seal{position:absolute;z-index:50;width:124px;height:124px;border-radius:50%;
+  background:radial-gradient(120% 120% at 32% 24%,#FF8E6B 0%,#FF6B4A 38%,#D8452B 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 -8px 16px rgba(120,26,10,.45) inset,
+             0 18px 34px -10px rgba(90,20,8,.55), 0 0 0 2px rgba(230,201,127,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#FFF6E6;font-weight:700;font-size:26px;letter-spacing:.5px}
+.seal svg{opacity:.95}
+.seal .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,107,74,.35)}
+.hairline{height:1px;background:linear-gradient(90deg,transparent,rgba(200,162,74,.75),transparent)}
+
