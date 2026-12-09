@@ -85,12 +85,31 @@
         var base = freeze(b);
         b.setAttribute('data-sev-bar', String(i));
         b.style.cursor = 'pointer';
-        b.addEventListener('click', safe(function (ev) {
-          ev.preventDefault(); ev.stopPropagation(); setSev(i);
-        }));
         b._base = base;
         b.style.opacity = '0.42';
       });
+      /* المنطقة اللي بتتقري: الكارت كله، وأقرب شريط للإصبع هو اللي بيتختار */
+      var sevCard = bars[0].parentNode;
+      while (sevCard && sevCard !== el && sevCard.getBoundingClientRect().height < 60) { sevCard = sevCard.parentNode; }
+      if (sevCard && sevCard !== el) {
+        sevCard.style.cursor = 'pointer';
+        sevCard.setAttribute('data-sev-row', '1');
+        /* السامع على الشاشة نفسها: أي حاجة فوق الكارت متغطّية أو لأ، الضغطة بتتحسب */
+        el.addEventListener('click', safe(function (ev) {
+          var box0 = sevCard.getBoundingClientRect();
+          var px = ev.clientX, py = ev.clientY;
+          if (!px && !py) { return; }
+          if (px < box0.left || px > box0.right || py < box0.top || py > box0.bottom) { return; }
+          ev.preventDefault(); ev.stopPropagation();
+          var best = 0, bd = 1e9;
+          bars.forEach(function (x, i) {
+            var r = x.getBoundingClientRect();
+            var d = Math.abs(px - (r.left + r.width / 2));
+            if (d < bd) { bd = d; best = i; }
+          });
+          setSev(best);
+        }), true);
+      }
       function setSev(i) {
         var b = bars[i];
         bars.forEach(function (x) { x.removeAttribute('data-sev'); });
@@ -108,8 +127,11 @@
         if (label) { label.textContent = names[Math.min(i, names.length - 1)]; }
         pop(b);
       }
-      /* المستوى الافتراضي: متوسط */
-      setSev(Math.min(2, bars.length - 1));
+      /* المستوى الافتراضي: آخر مستوى اتسجل، ولو مفيش: متوسط */
+      var _S = ST();
+      var lastSev = (_S.log && _S.log.length) ? _S.log[_S.log.length - 1].sev : null;
+      var _i = lastSev ? names.lastIndexOf(lastSev) : -1;
+      setSev(_i >= 0 ? _i : Math.min(2, bars.length - 1));
     }
   }
 
@@ -579,6 +601,7 @@
   function bindControl(el) {
     var rows = qa('.row[data-card]', el);
     var ans = {};
+    var savedAns = (ST().control) || {};
     var card = el.querySelector('.resultCard');
     var h = card && card.querySelector('h3'), pp = card && card.querySelector('p:last-of-type');
     function paint(pill, on) {
@@ -612,12 +635,16 @@
       row.classList.add('fx');
       pills.forEach(function (pill, k) {
         paint(pill, false);
+        if (savedAns[i] !== undefined) { ans[i] = savedAns[i]; paint(pills[0], savedAns[i] === 0); paint(pills[1], savedAns[i] === 1); }
         pill.style.cursor = 'pointer';
         pill.style.transition = 'transform .16s ease, background .2s ease';
         pill.addEventListener('click', safe(function (ev) {
           ev.preventDefault(); ev.stopPropagation();
           ans[i] = k === 1 ? 1 : 0;
           paint(pills[0], k === 0); paint(pills[1], k === 1);
+          var keep = ST().control || {};
+          keep[i] = ans[i];
+          SET({ control: keep });
           var done = Object.keys(ans).length;
           if (done === rows.length) {
             var yes = Object.keys(ans).filter(function (x) { return ans[x] === 1; }).length;
@@ -628,6 +655,11 @@
         }), false);
       });
     });
+    if (Object.keys(ans).length === rows.length && rows.length) {
+      var yesSaved = Object.keys(ans).filter(function (x) { return ans[x] === 1; }).length;
+      if (h) { h.textContent = yesSaved ? K('A05_17') : K('A05_21'); }
+      if (pp) { pp.textContent = (yesSaved ? K('A05_18') : K('A05_22')) + ' · ' + K('A05_19'); }
+    }
   }
 
 
@@ -646,7 +678,7 @@
     var h3 = el.querySelector('.cd h3');
     var dots = el.querySelectorAll('.dots i');
     var praise = [].filter.call(el.querySelectorAll('div'), function (n) {
-      return n.children.length === 0 && (n.textContent || '').trim() === K('C04_10');
+      return n.children.length === 0 && (n.textContent || '').trim() === (K(code + '_10') || K('C04_10'));
     })[0];
     if (praise) { praise.style.transition = 'opacity .2s ease'; praise.style.opacity = '0'; }
     function st() {
@@ -696,7 +728,23 @@
       o.addEventListener('click', function (e) {
         /* وقف الحدث دايمًا قبل أي رجوع: app.js عنده معالج عام لـ[data-opt] بينقّل لشاشة تانية */
         e.preventDefault(); e.stopPropagation();
-        if (!o.hasAttribute('data-correct') || o.getAttribute('data-locked')) { return; }
+        if (o.getAttribute('data-locked')) { return; }
+        if (!o.hasAttribute('data-correct')) {
+          if (!document.getElementById('qtry-css')) {
+            var qs = document.createElement('style');
+            qs.id = 'qtry-css';
+            qs.textContent = '@keyframes qshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}.qshake{animation:qshake .3s ease-in-out 2}.qtry{margin:2px 0 8px;text-align:center;font-size:26px;line-height:1.4;color:#B4622E;font-weight:600;opacity:0;transition:opacity .18s}';
+            document.head.appendChild(qs);
+          }
+          o.classList.remove('qshake');
+          void o.offsetWidth;
+          o.classList.add('qshake');
+          var par = o.parentNode, tr = par.querySelector('.qtry');
+          if (!tr) { tr = document.createElement('div'); tr.className = 'qtry'; par.insertBefore(tr, o.nextSibling); }
+          tr.textContent = K('UI_QUIZ_TRY');
+          tr.style.opacity = '1';
+          return;
+        }
         var g = st(), n = (g.level - 1) * 3 + g.round + 1;
         var last = (g.level === 3 && g.round === 2);
         if (last) {
@@ -728,6 +776,15 @@
     var h3 = el.querySelector('.cd h3');
     var opts = qa('[data-tf]', el);
     if (!h3 || opts.length < 2) { return; }
+    var tfPraise = [].filter.call(el.querySelectorAll('div'), function (n) {
+      return n.children.length === 0 && (n.textContent || '').trim() === K(code + '_8');
+    })[0];
+    if (tfPraise) { tfPraise.style.transition = 'opacity .2s ease'; tfPraise.style.opacity = '0'; }
+    if (tfPraise) {
+      opts.forEach(function (o) {
+        o.addEventListener('click', function () { if (o.hasAttribute('data-correct')) { tfPraise.style.opacity = '1'; } }, true);
+      });
+    }
     function st() {
       var S = ST();
       if (!S.game) { S.game = {}; }
@@ -913,8 +970,8 @@
     if (!v) { return; }
     var line = el.querySelector('#vsrc');
     var data = [
-      { src: 'videos/nafas-1.mp4', poster: 'videos/nafas-1.jpg', line: K('V01_5'), dur: K('V01_9') },
-      { src: 'videos/nafas-2.mp4', poster: 'videos/nafas-2.jpg', line: K('V01_6'), dur: K('V01_10') }
+      { src: 'videos/nafas-1.mp4', poster: 'videos/thumb-1.jpg', line: K('V01_5'), dur: K('V01_9') },
+      { src: 'videos/nafas-2.mp4', poster: 'videos/thumb-2.jpg', line: K('V01_6'), dur: K('V01_10') }
     ];
     function pick(i) {
       var d = data[i] || data[0];
@@ -927,6 +984,12 @@
         x.style.outlineOffset = '-3px';
       });
     }
+    var back = el.querySelector('.btn[data-go]');
+    var from = window.__vidFrom || 'C13';
+    if (back) {
+      back.setAttribute('data-go', from);
+      back.textContent = (from === 'C13') ? (K('V01_7') || '') : (K('V01_13') || '\u0631\u062C\u0648\u0639');
+    }
     qa('[data-vid]', el).forEach(function (c) {
       c.addEventListener('click', safe(function (ev) {
         ev.preventDefault(); ev.stopPropagation();
@@ -937,20 +1000,67 @@
     pick(0);
   }
 
-  /* لينك الفيديوهات جوه محطة البخاخ والسبيسر */
-  function bindVideoLink(el, code) {
-    if (code !== 'C13') { return; }
-    if (el.querySelector('[data-vidlink]')) { return; }
+  /* لينك الفيديوهات: محطة البخاخ (C13) وبيت الكبير (S04) وبيت الأم (S05) */
+  var VID_BTN = 'height:150px;border-radius:40px;display:flex;align-items:center;justify-content:center;gap:14px;' +
+    'font-size:38px;font-weight:600;color:#F7EEDC;background:#0E5C46;border:0;cursor:pointer;' +
+    'box-shadow:0 10px 20px -16px rgba(6,40,30,.7);';
+  function vidBtn(label) {
     var b = document.createElement('div');
     b.setAttribute('data-vidlink', '1');
     b.setAttribute('data-go', 'V01');
-    b.textContent = '\u25B6 ' + (K('V01_8') || '');
-    b.style.cssText = 'position:absolute;left:72px;top:445px;z-index:26;height:62px;border-radius:31px;padding:0 34px;' +
-      'display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;font-weight:600;' +
-      'color:#F7EEDC;background:#0E5C46;border:1.5px solid rgba(230,201,127,.75);cursor:pointer;' +
-      'box-shadow:0 10px 20px -12px rgba(6,40,30,.7)';
-    el.appendChild(b);
+    b.textContent = '\u25B6 ' + label;
+    return b;
   }
+  function bindVideoLink(el, code) {
+    if (el.querySelector('[data-vidlink]')) { return; }
+    if (code === 'C13') {
+      var body = el.querySelector('.body') || el;
+      var b = vidBtn(K('V01_8') || '');
+      b.style.cssText = 'position:relative;margin:34px 0 0;width:100%;height:150px;min-height:150px;flex:0 0 150px;border-radius:75px;' +
+        'display:flex;align-items:center;justify-content:center;gap:16px;font-size:46px;font-weight:600;' +
+        'color:#F7EEDC;background:#0E5C46;border:1.5px solid rgba(230,201,127,.8);cursor:pointer;' +
+        'box-shadow:0 10px 20px -12px rgba(6,40,30,.7)';
+      body.appendChild(b);
+      b.addEventListener('click', function () { window.__vidFrom = 'C13'; }, true);
+      return;
+    }
+    if (code === 'S04') {
+      var grid = el.querySelector('.sect.tools .grid');
+      if (!grid) { return; }
+      var g = vidBtn(K('V01_12') || '');
+      g.style.cssText = VID_BTN + 'grid-column:1/-1';
+      grid.appendChild(g);
+      g.addEventListener('click', function () { window.__vidFrom = 'S04'; }, true);
+      return;
+    }
+    if (code === 'S05') {
+      var body2 = el.querySelector('.body');
+      if (!body2) { return; }
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'margin-top:26px';
+      var w = vidBtn(K('V01_12') || '');
+      w.style.cssText = VID_BTN;
+      wrap.appendChild(w); body2.appendChild(wrap);
+      /* الزر لازم يقف كله على البيج فوق الموجة، بنفس المسافة اللي فوقه */
+      [].forEach.call(body2.querySelectorAll('.gap'), function (g) { g.style.height = '2px'; g.style.minHeight = '2px'; });
+      var off = 0;
+      function fit() {
+        var band = [].filter.call(el.querySelectorAll('svg'), function (n) {
+          var r = n.getBoundingClientRect(); return r.width > 300 && r.top > 200;
+        })[0];
+        if (!band) { return; }
+        var over = wrap.getBoundingClientRect().bottom - band.getBoundingClientRect().top + 12;
+        if (over > 0) {
+          off += Math.ceil(over);
+          body2.style.transform = 'translateY(-' + off + 'px)';
+        }
+      }
+      [80, 320, 800, 1400].forEach(function (t) { setTimeout(fit, t); });
+      w.addEventListener('click', function () { window.__vidFrom = 'S05'; }, true);
+      return;
+    }
+  }
+
 
   /* ---------------- A02: سؤال واحد وتصحيح فوري ---------------- */
   function a02Card(t) {
@@ -997,7 +1107,31 @@
     }, true);
   }
 
-  var TARGETS = { C17: bindQuickQuiz, C10: bindQuickQuiz, C12: bindQuickQuiz, C06: bindTrueFalse, C16: bindTrueFalse, C20: bindBreath, C04: bindQuickQuiz, C14: bindOrder, A05: bindControl, S03: bindSetup, S09: bindLog, S10: bindRemind, C07: bindTriggers, C08: bindSort, C01: bindJourney, V01: bindVideos };
+  /* ---------------- A15: زرار الاتصال ١٢٣ ---------------- */
+  function bindA15(el) {
+    var want = (K('A15_14') || '').trim();
+    var all = el.querySelectorAll('.cd,.row,div,a,button'), hit = null;
+    for (var i = 0; i < all.length && !hit; i++) {
+      var c = all[i], t = (c.textContent || '').trim();
+      if (!t || t.length > 60) { continue; }
+      if (t === want) { hit = c; }
+    }
+    if (!hit) {
+      for (var j = 0; j < all.length && !hit; j++) {
+        var d = all[j], u = (d.textContent || '').trim();
+        if (u && u.length < 40 && /123|١٢٣/.test(u) && d.children.length <= 1) { hit = d; }
+      }
+    }
+    if (!hit || hit.getAttribute('data-a15dial')) { return; }
+    hit.setAttribute('data-a15dial', '1');
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.Nafas && window.Nafas.dial) { window.Nafas.dial('123'); }
+      else { window.location.href = 'tel:123'; }
+    }, true);
+  }
+  var TARGETS = { C17: bindQuickQuiz, C10: bindQuickQuiz, C12: bindQuickQuiz, C06: bindTrueFalse, C16: bindTrueFalse, C20: bindBreath, C04: bindQuickQuiz, C14: bindOrder, A05: bindControl, S03: bindSetup, S09: bindLog, A15: bindA15, S10: bindRemind, C07: bindTriggers, C08: bindSort, C01: bindJourney, V01: bindVideos };
   function onScreen(el) {
     var code = el.getAttribute('data-code') || '';
     var f = TARGETS[code];

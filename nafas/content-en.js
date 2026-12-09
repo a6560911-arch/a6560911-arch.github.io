@@ -1063,6 +1063,7 @@ window.CONTENT={
   "C16_6": "False",
   "C16_7": "Continue",
   "UI_QUIZ_HINT": "Take your time before you answer",
+  "UI_QUIZ_TRY": "Try again",
   "C16_8": "False! You play with a plan.",
   "C16Q1_q": "I can't play football because of my asthma",
   "C16Q1_ok": "2",
@@ -1413,10 +1414,12 @@ window.CONTENT={
   "V01_2": "Watch the step first, then try it",
   "V01_3": "The inhaler and Turbuhaler",
   "V01_4": "Cleaning the spacer",
-  "V01_5": "An animated version for private use, based on the pharmacist's explanation on the YouTube channel \"Yawmiyat Saydali Ibn Nas\". The original words belong to the channel owner.",
-  "V01_6": "An animated version for private use, based on Dr. Bahaa Nassar's explanation on YouTube. The original words belong to the doctor.",
+  "V01_5": "Medical content adapted from the Yawmiyat Saydali Ibn Nas channel on YouTube. Animation and narration are our own work.",
+  "V01_6": "Medical content adapted from the explanation by Dr. Bahaa Nassar on YouTube. Animation and narration are our own work.",
   "V01_9": "How-to video · 3:24",
   "V01_10": "How-to video · 1:20",
+  "V01_12": "Learn with videos",
+  "V01_13": "Back",
   "V01_7": "Back to the station",
   "V01_8": "Watch the video"
 };

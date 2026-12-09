@@ -178,7 +178,7 @@ html .topbar{top:132px!important}
 .card.status .gauge .val{padding-top:0}
 .card.status .gauge .n{font-size:46px;line-height:1.05;max-width:236px;text-align:center}
 .card.status .gauge .l{font-size:20px;line-height:1.3;max-width:210px;text-align:center;margin-top:10px;letter-spacing:1px}
-.card.status .big{font-size:78px}
+.card.status .big{font-size:78px;line-height:1.18;display:block}
 
 /* English hero: the moon moves to the far side from the left-aligned title, clear of the text */
 html[dir="ltr"] .screen div[style*="border-radius:50%;z-index:2;background:radial-gradient(circle at 38% 34%"]{left:230px!important;top:30px!important}
@@ -276,3 +276,19 @@ html[lang="en"] .screen[data-code="P18"] .ttl h1{font-size:62px}
 html[data-theme="dark"] .screen[data-code="C19"] .body > div > div > div:nth-child(2){color:#F7EEDC!important}
 .screen[data-code="C13"] .ttl{z-index:60!important}
 .screen[data-code="A02"] > div[style*="top:219px"]{opacity:0;transition:opacity .25s ease}
+
+/* RTL: the sun/moon sits clear of the title line on every screen */
+html[dir="rtl"] .screen div[style*="border-radius:50%;z-index:2;background:radial-gradient(circle at 38% 34%"]{left:300px!important;top:26px!important}
+
+/* text size: the settings panel toggles this */
+html[data-ts="big"] .screen h1,html[data-ts="big"] .screen h3,html[data-ts="big"] .screen p{zoom:1.12}
+
+/* S04: the big status line gets a taller card so the label, the line and the pill never touch */
+.screen[data-code="S04"] .card.status{height:500px!important}
+.screen[data-code="S04"] .card.status .big{transform:translateY(53px)}
+.screen[data-code="S04"] .sect.next{transform:translateY(50px)}
+.screen[data-code="S04"] .sect.tools{transform:translateY(50px)}
+.screen[data-code="S04"] .lastnote{transform:translateY(50px)}
+
+/* P18: موازنة سطرين لكل خطوة عشان الرقم ما يقعش لوحده في سطر */
+.screen[data-code="P18"] .cd .row h3{text-wrap:balance}
