@@ -1,4 +1,4 @@
-var V = 'nafas-v11';
+var V = 'nafas-v12';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

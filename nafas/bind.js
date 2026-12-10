@@ -537,24 +537,42 @@
     cand.forEach(function (d) { var k = d.parentNode; byP[k] = (byP[k] || []).concat([d]); });
     for (var pk in byP) { if (!grp || byP[pk].length > grp.length) { grp = byP[pk]; } }
     if (!grp || grp.length < 2) { return; }
+    /* القرص المختار: تعبئة غامقة + إطار ذهبي زي الدليل، والباقي فاتح باهت،
+       عشان مايبقاش فيه اتنين باينين كمختارين في نفس الوقت */
+    function paintAge(sel) {
+      grp.forEach(function (x) {
+        var isSel = (x === sel);
+        x.classList.toggle('on', isSel);
+        x.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        x.setAttribute('style', (x._base || '') + (isSel
+          ? ';background:linear-gradient(180deg,#145F4B,#0A3D30);background-image:linear-gradient(180deg,#145F4B,#0A3D30);color:#FBF3DE;opacity:1;box-shadow:0 0 0 3px #E6C97F'
+          : ';background:#FFFCF4;background-image:none;color:#0B4C3D;opacity:.75;box-shadow:none'));
+      });
+    }
     grp.forEach(function (d) {
       var base = freeze(d);
+      d._base = base;
+      d.setAttribute('data-age', txt(d));
       d.setAttribute('role', 'button');
       d.setAttribute('aria-pressed', 'false');
       d.style.cursor = 'pointer';
+      /* الكارت اللي حواليهم ممكن يكون pointer-events:none، فالتاتش ميوصلش للقرص */
+      d.style.pointerEvents = 'auto';
       d.addEventListener('click', safe(function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        grp.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); x.setAttribute('style', (x._base || '') + ';opacity:.75'); });
-        d.classList.add('on');
-        d.setAttribute('aria-pressed', 'true');
-        d.setAttribute('style', (d._base || '') + ';opacity:1;box-shadow:0 0 0 3px #E6C97F');
+        paintAge(d);
         SET({ age: txt(d) });
         pop(d);
       }));
-      d._base = base;
-      /* السن المحفوظ يبان مختار لما يرجع للشاشة */
-      try { var SV = window.NafasApp && window.NafasApp.get ? window.NafasApp.get('state') : null; if (SV && SV.age && txt(d) === SV.age) { d.classList.add('on'); d.setAttribute('aria-pressed', 'true'); d.setAttribute('style', base + ';opacity:1;box-shadow:0 0 0 3px #E6C97F'); } } catch (e) { }
     });
+    /* السن المحفوظ يبان مختار لما يرجع للشاشة */
+    var savedAge = null;
+    try { var SV = window.NafasApp && window.NafasApp.get ? window.NafasApp.get('state') : null; if (SV && SV.age) { savedAge = SV.age; } } catch (e) { }
+    if (savedAge) {
+      var hitAge = null;
+      grp.forEach(function (d) { if (!hitAge && txt(d) === savedAge) { hitAge = d; } });
+      if (hitAge) { paintAge(hitAge); }
+    }
   }
 
 
