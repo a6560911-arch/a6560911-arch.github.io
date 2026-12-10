@@ -395,6 +395,7 @@
     if (code === 'A07') { [].filter.call(el.querySelectorAll('.cd'), function (n) { return !n.parentNode.closest('.cd'); }).slice(0, 4).forEach(function (n, i) { n.setAttribute('data-card', i); }); }
     if (code === 'S09') { hookLog(el); }
     if (code === 'C20') { hookBreath(el); }
+    if (code === 'C02') { showBreathLabel(el); }
     if (code === 'C01' || code === 'S06') { hookJourney(el); }
     if (code === 'C19') { hookBadges(el); }
     hookPills(el);
@@ -805,6 +806,21 @@
     while ((t = w.nextNode())) {
       if (/المحطة [٠-٩]+ في الرحلة/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/المحطة [٠-٩]+/, 'المحطة ' + arDigits(cur)); }
       else if (/Station [0-9]+ of the journey/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/Station [0-9]+/, 'Station ' + cur); }
+    }
+  }
+  /* C02: اللافتة «شهيق ببطء» جوه دايرة التنفّس كانت مخفية (display:none) فماكانتش بتبان خالص */
+  function showBreathLabel(el) {
+    var cands = el.querySelectorAll('div');
+    for (var i = 0; i < cands.length; i++) {
+      var d = cands[i], t = (d.textContent || '').trim();
+      if (t.indexOf('شهيق') < 0) { continue; }
+      if (d.children.length > 1) { continue; }
+      var st = d.getAttribute('style') || '';
+      if (st.indexOf('position: absolute') >= 0 || st.indexOf('position:absolute') >= 0) {
+        d.style.display = 'flex';
+        d.style.alignItems = 'center';
+        d.style.justifyContent = 'center';
+      }
     }
   }
   function hookBreath(el) {
