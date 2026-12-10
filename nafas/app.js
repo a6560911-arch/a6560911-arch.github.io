@@ -566,10 +566,35 @@
     inp.id = 'nameInput'; inp.setAttribute('placeholder', 'اكتب اسمك'); inp.value = S.name || '';
     inp.setAttribute('autocomplete', 'off');
     if (old) { host.replaceChild(inp, old); } else { host.appendChild(inp); }
+    /* الاسم يتسجّل وهو بيكتب: قبل كده كان بيتكتب وبيضيع أول ما يسيب الشاشة */
+    inp.addEventListener('input', function () { S.name = inp.value.trim(); save(); });
+    /* صف التذكير اليومي: مالوش أي هاندلر، فكان بيبان مثبّت على "شغال" ومش بيتغيّر */
+    var remRow = null;
+    [].forEach.call(el.querySelectorAll('.body .cd'), function (c) {
+      if (!remRow && (c.textContent || '').indexOf('تذكير') >= 0) { remRow = c; }
+    });
+    if (remRow) {
+      var pillEl = remRow.querySelector('div');
+      var paintRem = function () {
+        var on = S.rem !== false;
+        if (pillEl) { pillEl.style.opacity = on ? '1' : '.32'; }
+        remRow.style.opacity = on ? '1' : '.72';
+        remRow.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
+      paintRem();
+      remRow.style.cursor = 'pointer';
+      remRow.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        S.rem = (S.rem === false) ? true : false;
+        save(); paintRem();
+      });
+    }
     [].forEach.call(el.querySelectorAll('.pill, .chip'), function (p) {
       var t = p.textContent.trim();
       if (/[٠-٩]/.test(t) && t.length <= 6) {
         p.setAttribute('data-age', t);
+        /* السن المحفوظ يبان مختار لما يرجع للشاشة */
+        if (S.age && t === S.age) { p.classList.add('on'); }
         p.addEventListener('click', function () {
           [].forEach.call(el.querySelectorAll('[data-age]'), function (x) { x.classList.remove('on'); x.style.background = ''; });
           p.classList.add('on');

@@ -552,6 +552,8 @@
         pop(d);
       }));
       d._base = base;
+      /* السن المحفوظ يبان مختار لما يرجع للشاشة */
+      try { var SV = window.NafasApp && window.NafasApp.get ? window.NafasApp.get('state') : null; if (SV && SV.age && txt(d) === SV.age) { d.classList.add('on'); d.setAttribute('aria-pressed', 'true'); d.setAttribute('style', base + ';opacity:1;box-shadow:0 0 0 3px #E6C97F'); } } catch (e) { }
     });
   }
 
@@ -566,6 +568,12 @@
       if (c.__keep) { return; }
       c.removeAttribute('data-card');
       c.classList.remove('fx');
+      /* كارت فيه إدخال أو عنصر تفاعلي مايتقفلش: كان بيبلع اللمس فالحقل ماياخدش فوكس
+         والكيبورد مايفتحش، وتغيير السن والتبديل مايوصلهمش الضغط */
+      if (c.querySelector('input,textarea,select,[contenteditable],[data-opt],[data-tf],[data-chk],[data-go],[data-btn],.chip,.pill,.btn,.seal,.sw')) {
+        c.style.cursor = 'default';
+        return;
+      }
       c.classList.add('cd-static');
       c.style.cursor = 'default';
       c.style.pointerEvents = 'none';

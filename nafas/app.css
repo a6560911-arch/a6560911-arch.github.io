@@ -3,7 +3,7 @@ html,body{margin:0;padding:0;height:100%;background:#041E19;overflow:hidden;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   font-family:Alexandria,sans-serif}
 #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,var(--hero) 0%,#041E19 60%,#02110E 100%)}
-#wrap{position:absolute;top:0;left:0;width:1170px;height:2532px;transform-origin:0 0;will-change:transform}
+#wrap{position:absolute;top:0;left:0;width:1170px;height:2532px;transform-origin:0 0}
 #wrap > .screen{position:absolute;top:0;left:0;width:1170px;height:2532px}
 /* hide the mock OS chrome:the phone draws its own */
 .sb,.homebar{display:none!important}
@@ -34,18 +34,11 @@ html,body{margin:0;padding:0;height:100%;background:#041E19;overflow:hidden;
   background:radial-gradient(60% 45% at 50% 42%,rgba(230,201,127,.5) 0%,rgba(230,201,127,.12) 45%,rgba(230,201,127,0) 72%)}
 #veil.on{animation:veilSweep .52s ease-out both}
 
-/* staggered content rise */
-@keyframes rise{0%{transform:translateY(26px)}100%{transform:none}}
-.body > *{opacity:1;animation:rise .52s cubic-bezier(.2,.85,.25,1) both}
-.body > *:nth-child(1){animation-delay:.05s}
-.body > *:nth-child(2){animation-delay:.1s}
-.body > *:nth-child(3){animation-delay:.15s}
-.body > *:nth-child(4){animation-delay:.2s}
-.body > *:nth-child(5){animation-delay:.25s}
-.body > *:nth-child(6){animation-delay:.3s}
-.body > *:nth-child(7){animation-delay:.34s}
-.body > *:nth-child(n+8){animation-delay:.38s}
-.ttl{opacity:1;animation:rise .6s cubic-bezier(.2,.85,.25,1) both}
+/* content enters with the screen itself: no per-element offsets, no stagger.
+   أي إزاحة أو تأخير هنا بيخلّي الجهاز الضعيف يعرض عناصر فوق بعضها أو فاضي */
+@keyframes rise{0%{transform:none}100%{transform:none}}
+.body > *{opacity:1;animation:none}
+.ttl{opacity:1;animation:none}
 .hd{animation:none}
 
 /* mascot breathing float */
@@ -202,7 +195,6 @@ html[dir="ltr"] .screen div[style*="border-radius:50%;z-index:2;background:radia
 @keyframes outFwd{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px) scale(.99)}}
 @keyframes inBack{0%{opacity:.4;transform:translateY(-30px) scale(.99)}100%{opacity:1;transform:none}}
 @keyframes outBack{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(30px) scale(.99)}}
-.screen{will-change:transform,opacity}
 /* ٦. لعبة الفرز */
 @keyframes flyR{0%{transform:none;opacity:1}100%{transform:translateX(112%) rotate(7deg);opacity:0}}
 @keyframes flyL{0%{transform:none;opacity:1}100%{transform:translateX(-112%) rotate(-7deg);opacity:0}}
@@ -310,3 +302,6 @@ html[data-ts="big"] .screen h1,html[data-ts="big"] .screen h3,html[data-ts="big"
 #spBot{bottom:0;
   -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 26px,#000 50%,rgba(0,0,0,0) 100%);
   mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0%,#000 26px,#000 50%,rgba(0,0,0,0) 100%)}
+
+/* الحقول لازم تستقبل اللمس والتحديد مهما كان الأب */
+input,textarea,select,[contenteditable="true"]{pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important}
