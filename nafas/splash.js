@@ -38,6 +38,8 @@
   }
   function sample() {
     if (!tc || !bc) { return; }
+    /* لو الشاشة/الفيديو اتشالوا من الصفحة، الحلقة تقف بدل ما تفضل شغالة على الفاضي */
+    if (!fg || fg.isConnected === false) { if (timer) { clearInterval(timer); timer = null; } return; }
     var w = fg.videoWidth, h = fg.videoHeight;
     if (!w || !h) { return; }
     var sx = Math.round(w * INSET), sw = Math.round(w * (1 - INSET * 2));

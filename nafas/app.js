@@ -130,8 +130,13 @@
     el.setAttribute('data-code', code);
     var st = document.getElementById('scrStyles');
     if (!st) { st = document.createElement('style'); st.id = 'scrStyles'; document.head.appendChild(st); }
-    st.textContent = (S.lang === 'en' && s.stylesLtr) ? s.stylesLtr : (s.styles || '');
-    el.innerHTML = fill(s.html);
+    var cssTxt = (S.lang === 'en' && s.stylesLtr) ? s.stylesLtr : (s.styles || '');
+    /* مش بنعيد كتابة الشيت لو النص هو هو: كل كتابة بتعمل recalc للصفحة كلها (~25ms على 4x) */
+    if (st.__css !== cssTxt) { st.textContent = cssTxt; st.__css = cssTxt; }
+    /* بنفكّ الـ HTML في template (مستند خامل) وندخّل fragment واحد مرة واحدة */
+    var tpl = document.createElement('template');
+    tpl.innerHTML = fill(s.html);
+    el.appendChild(tpl.content);
     if (code === 'P06') { fillBlank(el); } else { collapseEmpty(el); }
     if (code === 'A14' || code === 'P17') {
       var cards = el.querySelectorAll('.cd');
