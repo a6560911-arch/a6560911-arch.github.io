@@ -1,11 +1,11 @@
 {
-    "name": "Daleel دليل",
-    "short_name": "Daleel دليل",
+    "name": "دليل Daleel",
+    "short_name": "دليل Daleel",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0B1F3A",
     "theme_color": "#0B1F3A",
-    "description": "A new Flutter project.",
+    "description": "مسارات المواصلات العامة وأجرتها في مصر، تنبيه النزول، والتحقق من لوحة المركبة.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
