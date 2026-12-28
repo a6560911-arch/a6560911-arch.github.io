@@ -34075,7 +34075,7 @@ $iUK:1}
 A.aUj.prototype={
 $1(a){var s=A.dT().b
 s=s==null?null:s.canvasKitBaseUrl
-return(s==null?"https://a6560911-arch.github.io/canvaskit/":s)+a},
+return(s==null?"https://www.gstatic.com/flutter-canvaskit/9cd60c2018612c4602571f959abc20236181c996/":s)+a},
 $S:14}
 A.PU.prototype={
 l(){if(this.b)return
