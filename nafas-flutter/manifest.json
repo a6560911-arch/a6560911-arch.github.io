@@ -1,35 +1,19 @@
 {
-    "name": "nafas",
-    "short_name": "nafas",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
-    "prefer_related_applications": false,
-    "icons": [
-        {
-            "src": "icons/Icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-maskable-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "icons/Icon-maskable-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
-        }
-    ]
+  "name": "نَفَس — صاحبك في الربو",
+  "short_name": "نَفَس",
+  "description": "رفيق يومي للطفل اللي عنده ربو: سجل الحالات، خطة الطوارئ، وتذكير الدوا.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/nafas-flutter/",
+  "scope": "/nafas-flutter/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04140F",
+  "theme_color": "#0B4C3D",
+  "icons": [
+    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
